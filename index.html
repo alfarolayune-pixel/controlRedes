@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialAuto — Genera tu contenido con IA</title>
+    <meta name="description"
+        content="Automatiza las redes sociales de tu negocio con inteligencia artificial. Genera una semana de contenido en segundos.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #080d1a;
+            --surface: rgba(17, 25, 50, 0.85);
+            --surface-2: rgba(30, 42, 74, 0.6);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-active: rgba(139, 92, 246, 0.5);
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --accent: #a855f7;
+            --accent-light: #c084fc;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text: #f1f5f9;
+            --text-muted: #64748b;
+            --text-mid: #94a3b8;
+            --input-bg: rgba(8, 13, 26, 0.7);
+            --glow-primary: rgba(99, 102, 241, 0.25);
+            --glow-accent: rgba(168, 85, 247, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 10% 20%, rgba(99, 102, 241, 0.18) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(16, 185, 129, 0.05) 0%, transparent 60%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 20px;
+        }
+
+        /* ── Logo / Header ── */
+        .hero-header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .logo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 100px;
+            padding: 6px 16px 6px 10px;
+            margin-bottom: 18px;
+        }
+
+        .logo-icon {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .logo-badge span {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: var(--primary-light);
+            letter-spacing: 0.05em;
+        }
+
+        .hero-header h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: clamp(2.2em, 5vw, 3.2em);
+            font-weight: 800;
+            background: linear-gradient(135deg, #e0e7ff 20%, var(--accent-light) 60%, #f0abfc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.15;
+            margin-bottom: 12px;
+        }
+
+        .hero-header p {
+            color: var(--text-mid);
+            font-size: 1.05em;
+            max-width: 420px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* ── Wizard Card ── */
+        .wizard-card {
+            background: var(--surface);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 40px;
+            width: 100%;
+            max-width: 620px;
+            box-shadow:
+                0 0 0 1px rgba(255, 255, 255, 0.04),
+                0 32px 64px -12px rgba(0, 0, 0, 0.6),
+                0 0 80px -20px var(--glow-primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wizard-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.5), transparent);
+        }
+
+        /* ── Step Indicator ── */
+        .step-tracker {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 40px;
+        }
+
+        .step-dot {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.9em;
+            color: var(--text-muted);
+            background: var(--surface-2);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 1;
+            flex-shrink: 0;
+        }
+
+        .step-dot.active {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-color: var(--accent);
+            color: white;
+            transform: scale(1.12);
+            box-shadow: 0 0 20px var(--glow-accent);
+        }
+
+        .step-dot.done {
+            background: linear-gradient(135deg, var(--success), #059669);
+            border-color: var(--success);
+            color: white;
+            transform: scale(1.0);
+        }
+
+        .step-dot.done::after {
+            content: '✓';
+            position: absolute;
+        }
+
+        .step-dot.done .step-num {
+            display: none;
+        }
+
+        .step-connector {
+            height: 2px;
+            width: 80px;
+            background: var(--border);
+            transition: background 0.5s ease;
+            flex-shrink: 0;
+        }
+
+        .step-connector.done {
+            background: linear-gradient(90deg, var(--success), var(--primary));
+        }
+
+        .step-label {
+            display: none;
+        }
+
+        /* ── Step Content ── */
+        .step-content {
+            display: none;
+            animation: fadeSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.55em;
+            font-weight: 700;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, var(--text) 60%, var(--text-mid));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .step-subtitle {
+            color: var(--text-muted);
+            font-size: 0.92em;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        /* ── Form Fields ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group.span-2 {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--text-mid);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        label .required-dot {
+            color: var(--accent-light);
+            margin-left: 2px;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="date"],
+        textarea,
+        select {
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 13px 16px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.97em;
+            transition: all 0.3s ease;
+            width: 100%;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--border-active);
+            background: rgba(8, 13, 26, 0.9);
+            box-shadow: 0 0 0 3px var(--glow-accent);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+            line-height: 1.6;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 40px;
+        }
+
+        select option {
+            background: #111932;
+            color: var(--text);
+        }
+
+        /* ── Input with prefix ── */
+        .input-with-prefix {
+            display: flex;
+            align-items: center;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .input-with-prefix:focus-within {
+            border-color: var(--border-active);
+            box-shadow: 0 0 0 3px var(--glow-accent);
+        }
+
+        .input-prefix {
+            padding: 13px 14px;
+            color: var(--text-muted);
+            font-size: 0.95em;
+            border-right: 1px solid var(--border);
+            white-space: nowrap;
+            background: rgba(30, 42, 74, 0.5);
+        }
+
+        .input-with-prefix input {
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            flex: 1;
+        }
+
+        .input-with-prefix input:focus {
+            outline: none;
+            box-shadow: none;
+            border: none;
+        }
+
+        /* ── Counter inputs ── */
+        .counter-group {
+            display: flex;
+            align-items: center;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .counter-btn {
+            width: 44px;
+            height: 48px;
+            background: var(--surface-2);
+            border: none;
+            color: var(--text-mid);
+            font-size: 1.3em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .counter-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .counter-value {
+            flex: 1;
+            text-align: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--text);
+            background: transparent;
+            border: none;
+            outline: none;
+        }
+
+        /* ── Helper text ── */
+        .field-hint {
+            font-size: 0.78em;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* ── Info box ── */
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 0.87em;
+            color: var(--primary-light);
+            line-height: 1.6;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .info-box .info-icon {
+            font-size: 1.1em;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        /* ── Optional badge ── */
+        .optional-badge {
+            display: inline-block;
+            background: rgba(100, 116, 139, 0.2);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.72em;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-left: 6px;
+            text-transform: none;
+            letter-spacing: 0;
+            vertical-align: middle;
+        }
+
+        /* ── Navigation Buttons ── */
+        .wizard-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .btn {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1em;
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 13px 24px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            background: var(--surface-2);
+            color: var(--text-mid);
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(30, 42, 74, 0.9);
+            color: var(--text);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            flex: 1;
+            justify-content: center;
+            box-shadow: 0 4px 16px var(--glow-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--glow-accent);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #10b981, #059669, #6366f1);
+            background-size: 200% 100%;
+            background-position: left;
+            transition: background-position 0.4s ease, transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-submit:hover {
+            background-position: right;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(99, 102, 241, 0.4);
+        }
+
+        /* ── Spinner ── */
+        .spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── Status Messages ── */
+        .status-box {
+            margin-top: 20px;
+            padding: 18px 20px;
+            border-radius: 14px;
+            display: none;
+            font-size: 0.93em;
+            line-height: 1.6;
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: #34d399;
+        }
+
+        .status-error {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        /* ── Week preview ── */
+        .week-preview {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 20px;
+            background: var(--surface-2);
+            padding: 12px;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+        }
+
+        .week-day-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            background: var(--input-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 8px 4px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .week-day-card.active {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.08);
+            background: rgba(17, 25, 50, 0.5);
+        }
+
+        .day-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.8em;
+            font-weight: 600;
+            color: var(--text-mid);
+            text-transform: uppercase;
+        }
+
+        .day-badges {
+            display: flex;
+            gap: 4px;
+        }
+
+        .day-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            font-size: 0.85em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+            color: var(--text-muted);
+            position: relative;
+        }
+
+        .day-badge:hover {
+            transform: scale(1.15);
+        }
+
+        .day-badge.active-post {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--primary);
+            color: var(--primary-light);
+            box-shadow: 0 0 8px rgba(99, 102, 241, 0.3);
+        }
+
+        .day-badge.active-story {
+            background: rgba(168, 85, 247, 0.2);
+            border-color: var(--accent);
+            color: var(--accent-light);
+            box-shadow: 0 0 8px rgba(168, 85, 247, 0.3);
+        }
+
+        .badge-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--primary-light);
+            color: var(--bg);
+            font-size: 0.65em;
+            font-weight: 800;
+            border-radius: 50%;
+            width: 13px;
+            height: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--bg);
+        }
+
+        .badge-story .badge-count {
+            background: var(--accent-light);
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 560px) {
+            .wizard-card {
+                padding: 28px 22px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.span-2 {
+                grid-column: 1;
+            }
+
+            .step-connector {
+                width: 40px;
+            }
+
+            .hero-header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="hero-header">
+        <div class="logo-badge">
+            <div class="logo-icon" id="client-logo">🚀</div>
+            <span id="client-badge-name">SocialAuto · IA</span>
+        </div>
+        <h1>Domina tus redes<br>en piloto automático</h1>
+        <p id="client-hero-subtitle">Genera una semana completa de contenido profesional para tu negocio en menos de 2 minutos.</p>
+    </div>
+
+    <div class="wizard-card">
+
+        <!-- Step Indicator -->
+        <div class="step-tracker" role="progressbar" aria-label="Progreso del formulario" aria-valuenow="1" aria-valuemin="1" aria-valuemax="3">
+            <div class="step-dot active" id="dot-1"><span class="step-num">1</span></div>
+            <div class="step-connector" id="conn-1"></div>
+            <div class="step-dot" id="dot-2"><span class="step-num">2</span></div>
+            <div class="step-connector" id="conn-2"></div>
+            <div class="step-dot" id="dot-3"><span class="step-num">3</span></div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             STEP 1 — Contexto del Negocio
+        ════════════════════════════════════════ -->
+        <div class="step-content active" id="step-1">
+            <h2 class="step-title" id="welcome-title">🏢 ¡Hola, TechTap!</h2>
+            <p class="step-subtitle" id="welcome-subtitle">Tu perfil de marca está configurado y listo para generar contenido automatizado con IA.</p>
+
+            <div class="info-box">
+                <span class="info-icon">⚙️</span>
+                <span id="welcome-info-text">Hemos cargado las preferencias de tu negocio (desarrollo de automatizaciones) y conectado tus redes sociales.</span>
+            </div>
+
+            <div class="wizard-actions">
+                <button type="button" class="btn btn-primary" id="btn-next-1" onclick="goToStep(2)">
+                    Comenzar <span>→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             STEP 2 — Planificación
+         ════════════════════════════════════════ -->
+        <div class="step-content" id="step-2">
+            <h2 class="step-title">📅 Tu Semana</h2>
+            <p class="step-subtitle">Define cuándo y con qué frecuencia quieres publicar.</p>
+
+            <div class="form-grid">
+                <div class="form-group span-2">
+                    <label for="weekStart">Semana a Programar (Lunes Inicial) <span class="required-dot">*</span></label>
+                    <input type="date" id="weekStart" name="weekStart" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="imagePosts">Posts con Imagen</label>
+                    <div class="counter-group">
+                        <button type="button" class="counter-btn" onclick="changeCount('imagePosts', -1)">−</button>
+                        <input type="number" class="counter-value" id="imagePosts" name="imagePosts" value="3" min="0" max="14" readonly tabindex="-1">
+                        <button type="button" class="counter-btn" onclick="changeCount('imagePosts', 1)">+</button>
+                    </div>
+                    <span class="field-hint">Publicaciones regulares en el feed</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="storiesPosts">Historias</label>
+                    <div class="counter-group">
+                        <button type="button" class="counter-btn" onclick="changeCount('storiesPosts', -1)">−</button>
+                        <input type="number" class="counter-value" id="storiesPosts" name="storiesPosts" value="2" min="0" max="14" readonly tabindex="-1">
+                        <button type="button" class="counter-btn" onclick="changeCount('storiesPosts', 1)">+</button>
+                    </div>
+                    <span class="field-hint">Stories de 24 horas</span>
+                </div>
+            </div>
+
+            <!-- Visual preview of the week -->
+            <div id="weekPreview" class="week-preview"></div>
+
+            <div class="wizard-actions">
+                <button type="button" class="btn btn-secondary" onclick="goToStep(1)">← Atrás</button>
+                <button type="button" class="btn btn-primary" onclick="goToStep(3)">
+                    Siguiente <span>→</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             STEP 3 — Promoción Especial
+        ════════════════════════════════════════ -->
+        <div class="step-content" id="step-3">
+            <h2 class="step-title">🎯 Promoción Especial</h2>
+            <p class="step-subtitle">¿Tienes algo especial esta semana? La IA le dará prioridad y creará un post dedicado.</p>
+
+            <div class="info-box">
+                <span class="info-icon">💡</span>
+                <span>Este paso es <strong>completamente opcional</strong>. Si no tienes promo, simplemente dale a "Generar" y la IA distribuirá el contenido automáticamente.</span>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="promoDate">
+                        Día de la Promoción
+                        <span class="optional-badge">Opcional</span>
+                    </label>
+                    <input type="date" id="promoDate" name="promoDate">
+                </div>
+
+                <div class="form-group span-2">
+                    <label for="promoContext">
+                        Detalle de la Promoción
+                        <span class="optional-badge">Opcional</span>
+                    </label>
+                    <textarea id="promoContext" name="promoContext"
+                        placeholder="Ej. 2x1 en todas las hamburguesas los miércoles. Válido solo con este anuncio. Código: PROMO24..."></textarea>
+                </div>
+            </div>
+
+            <div class="wizard-actions">
+                <button type="button" class="btn btn-secondary" onclick="goToStep(2)">← Atrás</button>
+                <button type="button" class="btn btn-primary btn-submit" id="submitBtn" onclick="submitForm()">
+                    <span id="btnText">🚀 Generar con IA</span>
+                    <div class="spinner" id="btnSpinner"></div>
+                </button>
+            </div>
+
+            <div id="statusMessage" class="status-box"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // ─── Config ───────────────────────────────────────────────────────────
+        const WEBHOOK_URL = 'https://joel-inadaptados.oph.st/webhook/generar-semana-rs';
+        let currentStep = 1;
+
+        // ─── Client Configuration (Strategy B) ───────────────────────────────
+        const urlParams = new URLSearchParams(window.location.search);
+        const clientSlug = urlParams.get('client') || 'techtap';
+
+        const CLIENTS_INFO = {
+            'techtap': {
+                name: 'TechTap',
+                logo: '💻',
+                desc: 'desarrollo de software y automatizaciones',
+                subtitle: 'Tu perfil de marca está configurado para generar contenido sobre automatizaciones y desarrollo.'
+            }
+        };
+
+        const clientInfo = CLIENTS_INFO[clientSlug.toLowerCase()] || {
+            name: clientSlug.charAt(0).toUpperCase() + clientSlug.slice(1),
+            logo: '🚀',
+            desc: 'marketing digital e inteligencia artificial',
+            subtitle: 'Tu perfil de marca está configurado y listo para generar contenido con IA.'
+        };
+
+        // Initialize client UI elements
+        document.getElementById('client-badge-name').textContent = `${clientInfo.name} · IA`;
+        document.getElementById('client-logo').textContent = clientInfo.logo;
+        document.getElementById('client-hero-subtitle').innerHTML = `Genera una semana completa de contenido profesional para <strong>${clientInfo.name}</strong> en menos de 2 minutos.`;
+        document.getElementById('welcome-title').textContent = `🏢 ¡Hola, ${clientInfo.name}!`;
+        document.getElementById('welcome-subtitle').textContent = clientInfo.subtitle;
+        document.getElementById('welcome-info-text').innerHTML = `Hemos cargado las preferencias de tu negocio (<strong>${clientInfo.desc}</strong>) y conectado tus redes sociales.`;
+
+        // ─── Date minimums ────────────────────────────────────────────────────
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('weekStart').setAttribute('min', today);
+        document.getElementById('promoDate').setAttribute('min', today);
+
+        // Auto-select next Monday as default for weekStart
+        const nextMonday = new Date();
+        nextMonday.setDate(nextMonday.getDate() + ((1 - nextMonday.getDay() + 7) % 7 || 7));
+        document.getElementById('weekStart').value = nextMonday.toISOString().split('T')[0];
+
+        // ─── Step Navigation ──────────────────────────────────────────────────
+        function goToStep(step) {
+            if (step > currentStep && !validateCurrentStep()) return;
+
+            const prev = currentStep;
+            currentStep = step;
+
+            // Update content visibility
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`step-${step}`).classList.add('active');
+
+            // Update dots
+            for (let i = 1; i <= 3; i++) {
+                const dot = document.getElementById(`dot-${i}`);
+                dot.classList.remove('active', 'done');
+                if (i < step) dot.classList.add('done');
+                else if (i === step) dot.classList.add('active');
+            }
+
+            // Update connectors
+            for (let i = 1; i <= 2; i++) {
+                const conn = document.getElementById(`conn-${i}`);
+                conn.classList.toggle('done', i < step);
+            }
+
+            // Update ARIA progressbar value
+            document.querySelector('.step-tracker').setAttribute('aria-valuenow', step);
+
+            // Scroll to top of card
+            document.querySelector('.wizard-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            updateWeekPreview();
+        }
+
+        // ─── Validation ───────────────────────────────────────────────────────
+        function validateCurrentStep() {
+            if (currentStep === 1) {
+                // Step 1 is now a welcome screen, no validation needed
+                return true;
+            }
+            if (currentStep === 2) {
+                const weekStart = document.getElementById('weekStart').value;
+                if (!weekStart) { shakeField('weekStart'); return false; }
+            }
+            return true;
+        }
+
+        function shakeField(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const wrapper = el.closest('.input-with-prefix') || el;
+            wrapper.style.animation = 'none';
+            wrapper.style.borderColor = 'var(--danger)';
+            wrapper.style.boxShadow = '0 0 0 3px rgba(239,68,68,0.2)';
+            setTimeout(() => {
+                wrapper.style.borderColor = '';
+                wrapper.style.boxShadow = '';
+                wrapper.style.animation = '';
+            }, 1500);
+            el.focus();
+        }
+
+        // ─── Week Schedule State ──────────────────────────────────────────────
+        const DAYS_NAMES = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+        let weekSchedule = [
+            { posts: 1, stories: 0 }, // Lun (0)
+            { posts: 0, stories: 1 }, // Mar (1)
+            { posts: 1, stories: 0 }, // Mié (2)
+            { posts: 0, stories: 1 }, // Jue (3)
+            { posts: 1, stories: 0 }, // Vie (4)
+            { posts: 0, stories: 0 }, // Sáb (5)
+            { posts: 0, stories: 0 }  // Dom (6)
+        ];
+
+        // ─── Counter inputs ───────────────────────────────────────────────────
+        function changeCount(fieldId, delta) {
+            const input = document.getElementById(fieldId);
+            const min = parseInt(input.min) || 0;
+            const max = parseInt(input.max) || 14;
+            const newVal = Math.min(max, Math.max(min, parseInt(input.value) + delta));
+            
+            if (newVal === parseInt(input.value)) return;
+            
+            input.value = newVal;
+            syncScheduleFromCounters(fieldId, delta);
+        }
+
+        // Sync weekSchedule when user changes counters with +/- buttons
+        function syncScheduleFromCounters(fieldId, delta) {
+            const prop = fieldId === 'imagePosts' ? 'posts' : 'stories';
+            if (delta > 0) {
+                // Find day with minimum of this type, prefer earlier days
+                let targetIndex = -1;
+                let minVal = Infinity;
+                for (let i = 0; i < 7; i++) {
+                    if (weekSchedule[i][prop] < minVal) {
+                        minVal = weekSchedule[i][prop];
+                        targetIndex = i;
+                    }
+                }
+                if (targetIndex !== -1) {
+                    weekSchedule[targetIndex][prop]++;
+                }
+            } else if (delta < 0) {
+                // Find day with maximum of this type, prefer later days
+                let targetIndex = -1;
+                let maxVal = -1;
+                for (let i = 6; i >= 0; i--) {
+                    if (weekSchedule[i][prop] > maxVal && weekSchedule[i][prop] > 0) {
+                        maxVal = weekSchedule[i][prop];
+                        targetIndex = i;
+                    }
+                }
+                if (targetIndex !== -1) {
+                    weekSchedule[targetIndex][prop]--;
+                }
+            }
+            renderWeekPreview();
+        }
+
+        // Toggle badge content directly from the calendar card
+        function toggleDayContent(dayIndex, type) {
+            const day = weekSchedule[dayIndex];
+            if (type === 'posts') {
+                day.posts = day.posts > 0 ? 0 : 1;
+            } else if (type === 'stories') {
+                day.stories = day.stories > 0 ? 0 : 1;
+            }
+
+            // Recalculate totals and update counter inputs
+            const totalPosts = weekSchedule.reduce((sum, d) => sum + d.posts, 0);
+            const totalStories = weekSchedule.reduce((sum, d) => sum + d.stories, 0);
+
+            document.getElementById('imagePosts').value = totalPosts;
+            document.getElementById('storiesPosts').value = totalStories;
+
+            renderWeekPreview();
+        }
+
+        // ─── Week Preview ─────────────────────────────────────────────────────
+        function renderWeekPreview() {
+            const container = document.getElementById('weekPreview');
+            if (!container) return;
+
+            container.innerHTML = '';
+
+            weekSchedule.forEach((day, index) => {
+                const card = document.createElement('div');
+                card.className = `week-day-card${(day.posts > 0 || day.stories > 0) ? ' active' : ''}`;
+                card.dataset.dayIndex = index;
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'day-name';
+                nameSpan.textContent = DAYS_NAMES[index];
+                card.appendChild(nameSpan);
+
+                const badgesDiv = document.createElement('div');
+                badgesDiv.className = 'day-badges';
+
+                // Post badge
+                const postBadge = document.createElement('button');
+                postBadge.type = 'button';
+                postBadge.className = `day-badge badge-post${day.posts > 0 ? ' active-post' : ''}`;
+                postBadge.title = `Publicar Post (${day.posts})`;
+                postBadge.innerHTML = day.posts > 1 ? `🖼️<span class="badge-count">${day.posts}</span>` : '🖼️';
+                postBadge.onclick = () => toggleDayContent(index, 'posts');
+                badgesDiv.appendChild(postBadge);
+
+                // Story badge
+                const storyBadge = document.createElement('button');
+                storyBadge.type = 'button';
+                storyBadge.className = `day-badge badge-story${day.stories > 0 ? ' active-story' : ''}`;
+                storyBadge.title = `Publicar Historia (${day.stories})`;
+                storyBadge.innerHTML = day.stories > 1 ? `📱<span class="badge-count">${day.stories}</span>` : '📱';
+                storyBadge.onclick = () => toggleDayContent(index, 'stories');
+                badgesDiv.appendChild(storyBadge);
+
+                card.appendChild(badgesDiv);
+                container.appendChild(card);
+            });
+        }
+
+        // Backward compatibility link
+        function updateWeekPreview() {
+            renderWeekPreview();
+        }
+
+        // Initialize week preview
+        renderWeekPreview();
+
+        // If inputs change manually (just in case they are focused/edited), sync schedule
+        document.getElementById('imagePosts').addEventListener('change', (e) => {
+            let targetCount = parseInt(e.target.value) || 0;
+            let currentCount = weekSchedule.reduce((sum, d) => sum + d.posts, 0);
+            let diff = targetCount - currentCount;
+            if (diff !== 0) {
+                syncScheduleFromCounters('imagePosts', diff);
+            }
+        });
+
+        document.getElementById('storiesPosts').addEventListener('change', (e) => {
+            let targetCount = parseInt(e.target.value) || 0;
+            let currentCount = weekSchedule.reduce((sum, d) => sum + d.stories, 0);
+            let diff = targetCount - currentCount;
+            if (diff !== 0) {
+                syncScheduleFromCounters('storiesPosts', diff);
+            }
+        });
+
+        // ─── Form Submit ──────────────────────────────────────────────────────
+        async function submitForm() {
+            if (!validateCurrentStep()) return;
+
+            const btn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const spinner = document.getElementById('btnSpinner');
+            const statusMsg = document.getElementById('statusMessage');
+
+            // Build schedule arrays of offsets
+            const postDays = [];
+            const storyDays = [];
+            weekSchedule.forEach((day, idx) => {
+                for (let i = 0; i < day.posts; i++) postDays.push(idx);
+                for (let i = 0; i < day.stories; i++) storyDays.push(idx);
+            });
+
+            const formData = {
+                clientSlug: clientSlug,
+                weekStart: document.getElementById('weekStart').value,
+                imagePosts: parseInt(document.getElementById('imagePosts').value),
+                storiesPosts: parseInt(document.getElementById('storiesPosts').value),
+                postDays: postDays,
+                storyDays: storyDays,
+                promoDate: document.getElementById('promoDate').value || null,
+                promoContext: document.getElementById('promoContext').value.trim() || null,
+                timestamp: new Date().toISOString()
+            };
+
+            // Loading state
+            btn.disabled = true;
+            btnText.textContent = 'Generando...';
+            spinner.style.display = 'block';
+            statusMsg.style.display = 'none';
+
+            try {
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.ok) {
+                    statusMsg.innerHTML = `
+                        <strong>✅ ¡Solicitud enviada con éxito!</strong><br>
+                        La IA está generando tu contenido. En unos minutos aparecerá en tu Google Sheet para que puedas revisar y aprobar las publicaciones antes de que salgan a redes.
+                    `;
+                    statusMsg.className = 'status-box status-success';
+                    statusMsg.style.display = 'block';
+
+                    // Reset form after 6s
+                    setTimeout(() => {
+                        goToStep(1);
+                        document.getElementById('promoDate').value = '';
+                        document.getElementById('promoContext').value = '';
+                        document.getElementById('imagePosts').value = 3;
+                        document.getElementById('storiesPosts').value = 2;
+                        
+                        weekSchedule = [
+                            { posts: 1, stories: 0 },
+                            { posts: 0, stories: 1 },
+                            { posts: 1, stories: 0 },
+                            { posts: 0, stories: 1 },
+                            { posts: 1, stories: 0 },
+                            { posts: 0, stories: 0 },
+                            { posts: 0, stories: 0 }
+                        ];
+
+                        statusMsg.style.display = 'none';
+                        updateWeekPreview();
+                    }, 6000);
+                } else {
+                    throw new Error(`Error HTTP ${response.status}`);
+                }
+            } catch (error) {
+                statusMsg.innerHTML = `
+                    <strong>❌ Error de conexión</strong><br>
+                    No se pudo conectar con el servidor. Verifica que el flujo de n8n está activo e intenta de nuevo.<br>
+                    <small style="opacity:0.7;margin-top:6px;display:block">${error.message}</small>
+                `;
+                statusMsg.className = 'status-box status-error';
+                statusMsg.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btnText.textContent = '🚀 Generar con IA';
+                spinner.style.display = 'none';
+            }
+        }
+
+        // Allow Enter key to advance steps
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && currentStep < 3) {
+                e.preventDefault();
+                goToStep(currentStep + 1);
+            }
+        });
+    </script>
+
+</body>
+
+</html>
